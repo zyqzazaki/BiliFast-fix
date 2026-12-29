@@ -15,10 +15,12 @@ workflows:
           flutter pub get
       - name: Build unsigned IPA
         script: |
+          set -e
           cd repo
-          flutter build ios --release --no-codesign
+          flutter build ios --release --no-codesign --config-only
+          xcodebuild -workspace ios/Runner.xcworkspace -scheme Runner -configuration Release -sdk iphoneos -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO build
           mkdir -p $CM_BUILD_DIR/ipa/Payload
-          cp -R build/ios/iphoneos/Runner.app $CM_BUILD_DIR/ipa/Payload/
+          cp -R build/ios/Build/Products/Release-iphoneos/Runner.app $CM_BUILD_DIR/ipa/Payload/
           cd $CM_BUILD_DIR/ipa && zip -qry $CM_BUILD_DIR/BiliFast-unsigned.ipa Payload
     artifacts:
       - BiliFast-unsigned.ipa
